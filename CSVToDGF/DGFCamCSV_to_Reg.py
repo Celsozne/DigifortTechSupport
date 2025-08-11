@@ -17,7 +17,12 @@ class Ui_MainWindow(object):
             msgBox.setText("Select CSV First")
         else:
             try:
+<<<<<<< HEAD
                
+=======
+                ##TODO Channel em hexadecimanal(reg_d_word) e tipo de gravação 
+                ## essa parte gera o arquivo .reg 
+>>>>>>> 684f82b37cd163242154e503e07595c8611651bc
                 with open('NewCams.reg', 'a+', encoding='ANSI') as newcams:
                     newcams.write('Windows Registry Editor Version 5.00\n')
                     newcams.write('[HKEY_LOCAL_MACHINE\SOFTWARE\Digifort\Gravacao\Cameras]\n')
@@ -25,14 +30,17 @@ class Ui_MainWindow(object):
                         name = ''.join(e for e in key['Name'] if e.isascii())
                         name = '[HKEY_LOCAL_MACHINE\SOFTWARE\Digifort\Gravacao\Cameras\\' + name + ']'
                         print (name)
+                        ## escreve descrição no arquivo
                         if "Description" in key:
                             print ("Descritpion found")
                             description = '"General_Description"=\"' + key['Description'] + '\"'
                         else:
                             description = '"General_Description"=\"' + key['Name'] + '\"'
+                        ##escreve fabricante
                         if "Manufacturer" in key:
                             model = '"General_Model"=' + key['Manufacturer'] + key['Model']
-                        model = '"General_Model"=\"' + key['Model'] + '\"'
+                        model = '"General_Model"=\"' + key['Model'] + '\"' 
+                        ##escreve channel(em decimal?)
                         if "Channel" in key:
                             channel_value = int(key['Channel'])
                             channel_hex = f"{channel_value:08x}"
@@ -54,6 +62,7 @@ class Ui_MainWindow(object):
 
                         address = '"General_Connection_Address"=\"' + key['Address'] + '\"'
                         port = '"General_Connection_Port"=\"' + str(key['Port']) + '\"'
+                        
                         if "Directory" in key:
                             print ("dir found in csv")
                             directory = '"General_Directory"=\"' + str(key['Directory']).replace("\\", "\\\\") + key['Name'] + '\"'
