@@ -17,7 +17,7 @@ class Ui_MainWindow(object):
             msgBox.setText("Select CSV First")
         else:
             try:
-                ##TODO Channel em hexadecimanal(reg_d_word) e tipo de gravação 
+               
                 with open('NewCams.reg', 'a+', encoding='ANSI') as newcams:
                     newcams.write('Windows Registry Editor Version 5.00\n')
                     newcams.write('[HKEY_LOCAL_MACHINE\SOFTWARE\Digifort\Gravacao\Cameras]\n')
@@ -34,9 +34,24 @@ class Ui_MainWindow(object):
                             model = '"General_Model"=' + key['Manufacturer'] + key['Model']
                         model = '"General_Model"=\"' + key['Model'] + '\"'
                         if "Channel" in key:
-                            channel = '"General_Channel"=\"' + str(key['Channel']) + '\"'
+                            channel_value = int(key['Channel'])
+                            channel_hex = f"{channel_value:08x}"
+                            channel = f'"General_Channel"=dword:{channel_hex}'
                         else:
-                            channel = '"General_Channel"=\"' + "1" + '\"'
+                            channel = '"General_Channel"=dword:00000001'
+                       
+                       
+                        ##Gravação continua= 02(decimal)
+                        ##Gravação por agendamento= 01(decimal)
+                        ##gravação por movimento = 03(decimal)
+                        
+                        if "RecordType" in key:
+                            recording_type_decimal = int(key['RecordType'])
+                            recording_type_hex = f"{recording_type_decimal:08x}"
+                            recording_type = f'"Recording_config_RecordingType"=dword:{recording_type_hex}'
+                        else:
+                            recording_type = '"Recording_config_RecordingType"=dword:00000002'
+
                         address = '"General_Connection_Address"=\"' + key['Address'] + '\"'
                         port = '"General_Connection_Port"=\"' + str(key['Port']) + '\"'
                         if "Directory" in key:
@@ -53,6 +68,7 @@ class Ui_MainWindow(object):
                         newcams.write(port + '\n')
                         newcams.write(channel + '\n')
                         newcams.write(directory + '\n')
+                        newcams.write(recording_type + '\n')
                         for line in DGFmodule.DefaultRegistryFile:
                             newcams.write(line)
                 newcams.close()
